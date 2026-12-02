@@ -55,6 +55,11 @@ services:
     network_mode: host
     depends_on:
       - carla
+    # Host path is relative to the directory `carma start all` is run from
+    # (cdasim_config/). Overrides the hero vehicle config baked into the image
+    # (vehicle.lincoln.mkz instead of vehicle.mini.cooper; sensors unchanged).
+    volumes:
+      - ./carma-carla/stack.json:/opt/carma/carla/stack.json:ro
     command: >
       bash -c "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       && source /home/carma/carma-carla-integration/install/setup.bash
@@ -70,7 +75,8 @@ services:
       use_sim_time:=true
       enable_external_objects:=false
       demo_restart_count:=999
-      spawn_point:='-44.83,109.8,0,0,0,270'"
+      spawn_point:='-44.83,109.8,0,0,0,270'
+      hero_config_path:='/opt/carma/carla/stack.json'"
 
   v2x_ros_driver:
     image: usdotfhwastol/v2x-ros-driver:carma-system-4.14.0
