@@ -18,7 +18,7 @@ services:
           reservations:
             devices:
               - capabilities: [gpu]
-    command: bash -c "./CarlaUnreal.sh"
+    command: bash -c "./CarlaUnreal.sh -RenderOffScreen -quality-level=Low"
       
   platform_ros2_1:
       image: ${DOCKER_ORG}/carma-platform:${DOCKER_TAG}

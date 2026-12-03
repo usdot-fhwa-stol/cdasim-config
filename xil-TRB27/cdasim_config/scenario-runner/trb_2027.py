@@ -42,7 +42,8 @@ FIRE_TRUCK_ROLE_NAME = "fire_truck"
 
 # Coordinates obtained by manually driving to the yellow dot location in
 # Town10 and reading off the CARLA transform.
-FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=44.32, z=1.0)
+# Moved 2.5 m forward along the truck heading (yaw 270 = -y) from the original y=44.32.
+FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=41.82, z=1.0)
 FIRE_TRUCK_ROTATION = carla.Rotation(yaw=270.0)
 
 # Spectator (CARLA viewer camera) pose applied on every start, so the demo
