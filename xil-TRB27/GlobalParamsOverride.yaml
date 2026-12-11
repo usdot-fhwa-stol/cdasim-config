@@ -13,12 +13,15 @@ guidance:
   plan_delegator:
     ros__parameters:
       max_traj_generation_reattempt: 1000
+  route_node:
+    ros__parameters:
+      destination_downtrack_range: 30.0
   plugins:
     yield_plugin:
       ros__parameters:
         intervehicle_collision_distance_in_m: 12.0    # Make collision detection reliable
         time_horizon_until_collision_to_commit_to_stop_in_s: 5.0 # Commits to stopping longer before changing mind
-        minimum_safety_gap_in_meters: 13.0  # Try to stop more far away from pedestrian
+        minimum_safety_gap_in_meters: 4.0
     lci_strategic_plugin:
       ros__parameters:
         stopping_location_buffer: 7.0
