@@ -1,0 +1,81 @@
+#!/bin/bash
+# Start the xil-TRB27 CDASim simulation, CARMA RViz, the yield collision diagnostic echo and DT, each in its own gnome-terminal tab:
+#   1. CDASim : runs cdasim_config/start_simulation from inside its folder
+#   2. RViz   : carma exec rviz2 with the default CARMA ROS 2 config
+#   3. Yield diag : carma exec ros2 topic echo of the yield collision diagnostic topic
+#   4. DT     : dt start, opened 10 seconds after RViz (it asks interactive questions)
+#   5. Camera : waits until the dt-core container is running, then dt exec's spawn_camera.py in it
+# Then opens docs/trb27_scenario_overview.png in its own window, to place over the camera feed.
+# Each tab stays open with a shell after its command exits so logs/errors remain visible.
+#
+# Paths are relative to this script, so it can be symlinked onto the PATH:
+#   ln -s "$PWD/start-trb27-sim" ~/.local/bin/start-trb27-sim
+
+set -euo pipefail
+
+XIL_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+SIM_DIR="$XIL_DIR/cdasim_config"
+OVERVIEW_IMAGE="$XIL_DIR/docs/trb27_scenario_overview.png"
+RVIZ_CONFIG="/opt/carma/install/carma/share/carma/rviz/carma_default_ros2.rviz"
+YIELD_DIAG_TOPIC="/guidance/plugins/yield_collision_diagnostic"
+DT_DELAY_S=10
+DT_CORE_CONTAINER="dt-core"
+DT_CORE_POLL_S=2
+CAMERA_SCRIPT="/home/dt_user/distributed-testing/scripts/carla_python_scripts/spawn_camera.py"
+DT_SITE_CONFIG="$HOME/.dt_site_config"
+
+if [[ ! -f "$SIM_DIR/start_simulation" ]]; then
+    echo "ERROR: $SIM_DIR/start_simulation not found" >&2
+    exit 1
+fi
+
+if ! command -v gnome-terminal > /dev/null; then
+    echo "ERROR: gnome-terminal is required" >&2
+    exit 1
+fi
+
+# spawn_camera.py connects to CARLA at $VUG_LOCAL_ADDRESS, which dt-core only sets in an interactive shell,
+# so read it from the DT site config here and pass it to dt exec
+CARLA_HOST="$(set +u; source "$DT_SITE_CONFIG" > /dev/null 2>&1; printf '%s' "${VUG_LOCAL_ADDRESS:-}")"
+if [[ -z "$CARLA_HOST" ]]; then
+    echo "ERROR: VUG_LOCAL_ADDRESS is not set by $DT_SITE_CONFIG (needed by spawn_camera.py)" >&2
+    exit 1
+fi
+
+echo "Starting CDASim simulation..."
+gnome-terminal --window --title="CDASim" -- bash -c "cd '$SIM_DIR' && bash ./start_simulation; exec bash"
+
+echo "Starting RViz in CARMA..."
+gnome-terminal --tab --title="RViz" -- bash -c "carma exec rviz2 -d '$RVIZ_CONFIG'; exec bash"
+
+echo "Starting yield collision diagnostic echo in CARMA..."
+# Type given explicitly so the echo waits for the publisher instead of failing before the platform is up
+gnome-terminal --tab --title="Yield diag" -- bash -c "carma exec ros2 topic echo '$YIELD_DIAG_TOPIC' diagnostic_msgs/msg/DiagnosticArray; exec bash"
+
+echo "Waiting ${DT_DELAY_S} s before starting DT..."
+sleep "$DT_DELAY_S"
+
+echo "Starting DT..."
+gnome-terminal --tab --title="DT" -- bash -c "dt start; exec bash"
+
+echo "Starting camera spawner (waits for $DT_CORE_CONTAINER)..."
+# dt start only creates dt-core after its interactive questions are answered, so poll for it in the tab
+gnome-terminal --tab --title="Camera" -- bash -c "\
+echo 'Waiting for $DT_CORE_CONTAINER to be running...'; \
+until [[ \"\$(docker inspect -f '{{.State.Running}}' '$DT_CORE_CONTAINER' 2> /dev/null)\" == true ]]; do sleep $DT_CORE_POLL_S; done; \
+dt exec -it -e VUG_LOCAL_ADDRESS='$CARLA_HOST' --container '$DT_CORE_CONTAINER' --command 'python3 $CAMERA_SCRIPT'; \
+exec bash"
+
+echo "Opening the scenario overview image..."
+# A missing image or viewer only skips the overview; the simulation is already starting
+if [[ ! -f "$OVERVIEW_IMAGE" ]]; then
+    echo "WARNING: $OVERVIEW_IMAGE not found, not opening it" >&2
+elif ! command -v eog > /dev/null; then
+    echo "WARNING: eog is not installed, open $OVERVIEW_IMAGE manually" >&2
+else
+    # Detached so the viewer window outlives this script
+    setsid -f eog "$OVERVIEW_IMAGE" > /dev/null 2>&1
+fi
+
+echo "Done. CDASim, RViz, yield diagnostic echo, DT and the camera spawner are running in their own gnome-terminal tabs,"
+echo "and the scenario overview image is open in its own window."

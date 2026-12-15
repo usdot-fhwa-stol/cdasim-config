@@ -65,3 +65,40 @@ The V2X-Hub instance is configured to receive SPaT from the EVC and publish it i
 | SPAT | TSC_Remote_SNMP_Port | 1515 |
 
 
+
+# TRB 2027 Demo Screen
+
+## Start Script
+
+`start-trb27-sim` starts the simulation, CARMA RViz, the yield collision
+diagnostic echo, DT and the DT camera, each in its own gnome-terminal tab, and
+opens the scenario overview image. Its paths are relative to the script, so
+link it onto the PATH:
+
+```bash
+ln -s "$PWD/start-trb27-sim" ~/.local/bin/start-trb27-sim
+```
+
+## Scenario Overview
+
+[docs/trb27_scenario_overview.png](docs/trb27_scenario_overview.png) is a
+top-down CARLA view that orients the audience: [1] where the CARMA vehicle
+starts, [2] the fire truck and [3] the pedestrian, hidden from the approaching
+vehicle just in front of the truck, with an arrow showing it crossing the
+crosswalk and a zoomed inset of it. The vehicle drives from the bottom of the
+image toward the top. `start-trb27-sim` opens it in its own `eog` window to
+place over the camera feed; to open it by hand:
+
+```bash
+eog docs/trb27_scenario_overview.png
+```
+
+<img src="docs/trb27_scenario_overview.png" alt="TRB 2027 scenario overview" width="360">
+
+## Guidance Engage Timer
+
+The `guidance-engage-timer` service shows `ENGAGED` and the timer 9 s after
+guidance engages (the vehicle starts moving about 10 s after engaging), and
+what yield is reacting to on the route, such as `PEDESTRIAN DETECTED` or
+`ROADWAY CLEAR`. Rebuild `guidance-engage-timer:local` from
+carma-developer-tools after updating it.
