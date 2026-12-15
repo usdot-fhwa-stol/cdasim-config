@@ -72,20 +72,16 @@ The V2X-Hub instance is configured to receive SPaT from the EVC and publish it i
 
 [docs/trb27_scenario_overview.png](docs/trb27_scenario_overview.png) is a
 top-down CARLA view that orients the audience: [1] where the CARMA vehicle
-starts, [2] the fire truck and [3] where the pedestrian crosses. Up in the image
-is the demo camera's heading. Open it as its own window over the camera feed,
-for example:
+starts, [2] the fire truck and [3] the pedestrian, hidden from the approaching
+vehicle just in front of the truck, with an arrow showing it crossing the
+crosswalk. The vehicle drives from the bottom of the image toward the top. Open
+it as its own window over the camera feed, for example:
 
 ```bash
 eog docs/trb27_scenario_overview.png
 ```
 
 <img src="docs/trb27_scenario_overview.png" alt="TRB 2027 scenario overview" width="360">
-
-After moving an actor, regenerate it with
-[docs/capture_scenario_overview.py](docs/capture_scenario_overview.py) (usage in
-its docstring). The fire truck position is read from
-`cdasim_config/scenario-runner/trb_2027.py`.
 
 ## Guidance Engage Timer
 
