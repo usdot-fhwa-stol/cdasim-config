@@ -74,7 +74,8 @@ The V2X-Hub instance is configured to receive SPaT from the EVC and publish it i
 top-down CARLA view that orients the audience: [1] where the CARMA vehicle
 starts, [2] the fire truck and [3] the pedestrian, hidden from the approaching
 vehicle just in front of the truck, with an arrow showing it crossing the
-crosswalk. The vehicle drives from the bottom of the image toward the top. Open
+crosswalk and a zoomed inset of it. The vehicle drives from the bottom of the
+image toward the top. Open
 it as its own window over the camera feed, for example:
 
 ```bash
