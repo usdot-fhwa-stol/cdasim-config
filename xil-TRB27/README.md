@@ -97,7 +97,7 @@ eog docs/trb27_scenario_overview.png
 
 ## Guidance Engage Timer
 
-The `guidance-engage-timer` service shows `ENGAGED` and the timer 8 s after
+The `guidance-engage-timer` service shows `ENGAGED` and the timer 9 s after
 guidance engages (the vehicle starts moving about 10 s after engaging), and
 what yield is reacting to on the route, such as `PEDESTRIAN DETECTED` or
 `ROADWAY CLEAR`. Rebuild `guidance-engage-timer:local` from
