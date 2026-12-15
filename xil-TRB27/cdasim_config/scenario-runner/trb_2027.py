@@ -41,14 +41,19 @@ FIRE_TRUCK_BLUEPRINT = "vehicle.firetruck.actors"
 FIRE_TRUCK_ROLE_NAME = "fire_truck"
 
 # Park one meter ahead of the original position, toward the crosswalk.
-FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=43.3, z=0.2)
+FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=43.3, z=1.0)
 FIRE_TRUCK_ROTATION = carla.Rotation(yaw=270.0)
+
+SPECTATOR_TRANSFORM = carla.Transform(
+    carla.Location(x=-54.14, y=24.46, z=6.03),
+    carla.Rotation(pitch=-9.58, yaw=76.09, roll=0.0),
+)
 
 # Firetruck local coordinates: forward, height, half-width, strip thickness
 # and number of strips. Stacked thin lines keep each cover flush to its badge.
 BADGE_MASKS = (
-    (3.98, 1.425, 0.19, 0.055, 7),
-    (3.92, 1.94, 0.043, 0.035, 3),
+    (3.98, 1.425, 0.175, 0.055, 7),
+    (3.92, 1.94, 0.033, 0.035, 3),
 )
 BADGE_MASK_REFRESH_SECONDS = 0.5
 BADGE_MASK_LIFETIME_SECONDS = 2.0
@@ -110,8 +115,7 @@ def spawn_fire_truck(world: carla.World) -> carla.Vehicle:
     )
 
 
-def front_badge_masks(fire_truck: carla.Vehicle) -> list[tuple[carla.Location, carla.Location, float]]:
-    transform = fire_truck.get_transform()
+def front_badge_masks(transform: carla.Transform) -> list[tuple[carla.Location, carla.Location, float]]:
     masks = []
     for forward, center_height, half_width, thickness, strips in BADGE_MASKS:
         for index in range(strips):
@@ -148,20 +152,26 @@ def main() -> None:
         print(f"Waiting {MAP_LOAD_SETTLE_SECONDS}s for the level to settle...")
         time.sleep(MAP_LOAD_SETTLE_SECONDS)
 
+    world.get_spectator().set_transform(SPECTATOR_TRANSFORM)
     fire_truck = spawn_fire_truck(world)
     cones: list[carla.Actor] = []
 
     try:
         # Disable physics so the firetruck stays at the scenario transform.
         fire_truck.set_simulate_physics(False)
-        spawn_transform = carla.Transform(FIRE_TRUCK_LOCATION, FIRE_TRUCK_ROTATION)
-        fire_truck.set_transform(spawn_transform)
-        badge_masks = front_badge_masks(fire_truck)
-        spawn_cones(world, spawn_transform, cones)
+        # Spawn clear of the road, then lower the truck explicitly with physics off.
+        road_z = world.get_map().get_waypoint(FIRE_TRUCK_LOCATION).transform.location.z
+        grounded_location = carla.Location(
+            x=FIRE_TRUCK_LOCATION.x, y=FIRE_TRUCK_LOCATION.y, z=road_z
+        )
+        grounded_transform = carla.Transform(grounded_location, FIRE_TRUCK_ROTATION)
+        fire_truck.set_transform(grounded_transform)
+        badge_masks = front_badge_masks(grounded_transform)
+        spawn_cones(world, grounded_transform, cones)
 
         print(
             f"Firetruck (id={fire_truck.id}) spawned and held static at "
-            f"{FIRE_TRUCK_LOCATION} with {len(cones)} traffic cones."
+            f"{grounded_location} with {len(cones)} traffic cones."
         )
 
         while True:
