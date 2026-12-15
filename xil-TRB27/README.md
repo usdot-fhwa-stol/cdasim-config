@@ -65,3 +65,32 @@ The V2X-Hub instance is configured to receive SPaT from the EVC and publish it i
 | SPAT | TSC_Remote_SNMP_Port | 1515 |
 
 
+
+# TRB 2027 Demo Screen
+
+## Scenario Overview
+
+[docs/trb27_scenario_overview.png](docs/trb27_scenario_overview.png) is a
+top-down CARLA view that orients the audience: [1] where the CARMA vehicle
+starts, [2] the fire truck and [3] where the pedestrian crosses. Up in the image
+is the demo camera's heading. Open it as its own window over the camera feed,
+for example:
+
+```bash
+eog docs/trb27_scenario_overview.png
+```
+
+<img src="docs/trb27_scenario_overview.png" alt="TRB 2027 scenario overview" width="360">
+
+After moving an actor, regenerate it with
+[docs/capture_scenario_overview.py](docs/capture_scenario_overview.py) (usage in
+its docstring). The fire truck position is read from
+`cdasim_config/scenario-runner/trb_2027.py`.
+
+## Guidance Engage Timer
+
+The `guidance-engage-timer` service shows `ENGAGED` and the timer 8 s after
+guidance engages (the vehicle starts moving about 10 s after engaging), and
+what yield is reacting to on the route, such as `PEDESTRIAN DETECTED` or
+`ROADWAY CLEAR`. Rebuild `guidance-engage-timer:local` from
+carma-developer-tools after updating it.

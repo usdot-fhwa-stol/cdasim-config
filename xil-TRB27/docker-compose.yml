@@ -85,7 +85,8 @@ services:
     command: >
       bash -c "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && source /opt/carma/install/setup.bash && ros2 launch /opt/carma/vehicle/config/drivers.launch.py drivers:=v2x_ros_driver log_level:=DEBUG"
 
-  # PyQt5 window that shows wall time elapsed since guidance ENGAGED.
+  # PyQt5 window that shows wall time elapsed since guidance ENGAGED and
+  # what yield is reacting to on the route (e.g. PEDESTRIAN DETECTED).
   # Local-only image; build it first on this host from
   # carma-developer-tools/carma-platform/guidance_engage_timer:
   #   docker build -t guidance-engage-timer:local .
@@ -94,6 +95,9 @@ services:
     container_name: guidance-engage-timer
     network_mode: host
     ipc: host
+    # The vehicle starts moving ~10 s after ENGAGED; start the shown timer
+    # 8 s after ENGAGED so the vehicle appears to move soon after engaging.
+    command: --ros-args -p timer_start_delay_sec:=8.0
     environment:
       - DISPLAY=${DISPLAY}
       - QT_X11_NO_MITSHM=1
