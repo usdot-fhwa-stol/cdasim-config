@@ -40,8 +40,8 @@ TOWN_NAME = "Town10HD_Opt"
 FIRE_TRUCK_BLUEPRINT = "vehicle.firetruck.actors"
 FIRE_TRUCK_ROLE_NAME = "fire_truck"
 
-# Park one meter ahead of the original position, toward the crosswalk.
-FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=41.82, z=1.0)
+# Park with the nose about 1 m short of the pedestrian's crossing path.
+FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=42.32, z=1.0)
 FIRE_TRUCK_ROTATION = carla.Rotation(yaw=270.0)
 
 SPECTATOR_TRANSFORM = carla.Transform(
@@ -59,12 +59,13 @@ BADGE_MASK_REFRESH_SECONDS = 0.5
 BADGE_MASK_LIFETIME_SECONDS = 2.0
 
 TRAFFIC_CONE_BLUEPRINT = "static.prop.constructioncone"
-# Forward and right offsets in meters, relative to the firetruck.
+# Forward and right offsets in meters, relative to the firetruck. The front
+# row sits against the bumper, clear of the pedestrian's path.
 TRAFFIC_CONE_OFFSETS = (
-    (4.95, -1.35),
-    (4.95, -0.45),
-    (4.95, 0.45),
-    (4.95, 1.35),
+    (4.25, -1.35),
+    (4.25, -0.45),
+    (4.25, 0.45),
+    (4.25, 1.35),
     (0.0, -1.95),
     (-2.7, -1.95),
 )
