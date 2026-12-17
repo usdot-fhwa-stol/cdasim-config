@@ -41,7 +41,7 @@ FIRE_TRUCK_BLUEPRINT = "vehicle.firetruck.actors"
 FIRE_TRUCK_ROLE_NAME = "fire_truck"
 
 # Park one meter ahead of the original position, toward the crosswalk.
-FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=43.3, z=1.0)
+FIRE_TRUCK_LOCATION = carla.Location(x=-41.5, y=41.82, z=1.0)
 FIRE_TRUCK_ROTATION = carla.Rotation(yaw=270.0)
 
 SPECTATOR_TRANSFORM = carla.Transform(
