@@ -45,9 +45,7 @@ if [[ -z "$CARLA_HOST" ]]; then
 fi
 
 # Every carma start/stop/exec writes, reads and deletes the same /tmp/.env, so concurrent carma commands can delete it
-# under each other and make "carma start all" fail with "couldn't find env file: /tmp/.env".
-# Stop CARMA here first so no old platform containers satisfy the wait below, then only run carma exec in the tabs
-# once start_simulation's "carma start all" has brought the platform up (its env file has been read by then).
+# causing race condition if done too fast. So stopping it first helps avoid such race conditions.
 echo "Stopping any running CARMA..."
 carma stop all || true
 
