@@ -1,8 +1,8 @@
 #!/bin/bash
 # Start the xil-TRB27 CDASim simulation, CARMA RViz, the yield collision diagnostic echo and DT, each in its own gnome-terminal tab:
 #   1. CDASim : runs cdasim_config/start_simulation from inside its folder
-#   2. RViz   : carma exec rviz2 with the default CARMA ROS 2 config
-#   3. Yield diag : carma exec ros2 topic echo of the yield collision diagnostic topic
+#   2. RViz   : waits until the CARMA platform containers are up, then carma exec rviz2 with the default CARMA ROS 2 config
+#   3. Yield diag : waits until the CARMA platform containers are up, then carma exec ros2 topic echo of the yield collision diagnostic topic
 #   4. DT     : dt start, opened 10 seconds after RViz (it asks interactive questions)
 #   5. Camera : waits until the dt-core container is running, then dt exec's spawn_camera.py in it
 # Then opens docs/trb27_scenario_overview.png in its own window, to place over the camera feed.
@@ -21,7 +21,9 @@ YIELD_DIAG_TOPIC="/guidance/plugins/yield_collision_diagnostic"
 DT_DELAY_S=10
 DT_CORE_CONTAINER="dt-core"
 DT_CORE_POLL_S=2
-CAMERA_SCRIPT="/home/dt_user/distributed-testing/scripts/carla_python_scripts/spawn_camera.py"
+CARMA_PROJECT="carma"
+CARMA_POLL_S=2
+CAMERA_SCRIPT="/home/dt_user/distributed-testing/scripts/carla_python_scripts/spawn_camera.py --ids 2 3"
 DT_SITE_CONFIG="$HOME/.dt_site_config"
 
 if [[ ! -f "$SIM_DIR/start_simulation" ]]; then
@@ -42,15 +44,23 @@ if [[ -z "$CARLA_HOST" ]]; then
     exit 1
 fi
 
+# Every carma start/stop/exec writes, reads and deletes the same /tmp/.env, so concurrent carma commands can delete it
+# causing race condition if done too fast. So stopping it first helps avoid such race conditions.
+echo "Stopping any running CARMA..."
+carma stop all || true
+
+WAIT_FOR_CARMA="echo 'Waiting for the CARMA platform containers to be running...'; \
+until [[ -n \"\$(docker ps -q --filter label=com.docker.compose.project=$CARMA_PROJECT)\" ]]; do sleep $CARMA_POLL_S; done;"
+
 echo "Starting CDASim simulation..."
 gnome-terminal --window --title="CDASim" -- bash -c "cd '$SIM_DIR' && bash ./start_simulation; exec bash"
 
-echo "Starting RViz in CARMA..."
-gnome-terminal --tab --title="RViz" -- bash -c "carma exec rviz2 -d '$RVIZ_CONFIG'; exec bash"
+echo "Starting RViz in CARMA (waits for the platform)..."
+gnome-terminal --tab --title="RViz" -- bash -c "$WAIT_FOR_CARMA carma exec rviz2 -d '$RVIZ_CONFIG'; exec bash"
 
-echo "Starting yield collision diagnostic echo in CARMA..."
-# Type given explicitly so the echo waits for the publisher instead of failing before the platform is up
-gnome-terminal --tab --title="Yield diag" -- bash -c "carma exec ros2 topic echo '$YIELD_DIAG_TOPIC' diagnostic_msgs/msg/DiagnosticArray; exec bash"
+echo "Starting yield collision diagnostic echo in CARMA (waits for the platform)..."
+# Type given explicitly so the echo waits for the publisher instead of failing before the platform nodes are up
+gnome-terminal --tab --title="Yield diag" -- bash -c "$WAIT_FOR_CARMA carma exec ros2 topic echo '$YIELD_DIAG_TOPIC' diagnostic_msgs/msg/DiagnosticArray; exec bash"
 
 echo "Waiting ${DT_DELAY_S} s before starting DT..."
 sleep "$DT_DELAY_S"
