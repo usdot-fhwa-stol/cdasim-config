@@ -21,7 +21,7 @@ YIELD_DIAG_TOPIC="/guidance/plugins/yield_collision_diagnostic"
 DT_DELAY_S=10
 DT_CORE_CONTAINER="dt-core"
 DT_CORE_POLL_S=2
-CAMERA_SCRIPT="/home/dt_user/distributed-testing/scripts/carla_python_scripts/spawn_camera.py"
+CAMERA_SCRIPT="/home/dt_user/distributed-testing/scripts/carla_python_scripts/spawn_camera.py --ids 2 3"
 DT_SITE_CONFIG="$HOME/.dt_site_config"
 
 if [[ ! -f "$SIM_DIR/start_simulation" ]]; then
