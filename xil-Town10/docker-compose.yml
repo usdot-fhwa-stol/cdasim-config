@@ -31,7 +31,7 @@ services:
 
 ###########################################################################
   platform_ros2_1:
-    image: usdotfhwastol/carma-platform:carma-system-4.10.0
+    image: ${DOCKER_ORG}/carma-platform:${DOCKER_TAG}
     networks:
       carma_net_1:
         ipv4_address: 172.3.0.4
@@ -52,14 +52,10 @@ services:
       - /opt/carma/maps:/opt/carma/maps
       - /opt/carma/routes:/opt/carma/routes
       - /opt/carma/yolo:/opt/carma/yolo
-      # ILC tuning for carma-cloud workzone (carma_2) is breaking k900 normal lanefolow regression testing, so using different tuning
-      - ./carma/inlanecruising_config/parameters.yaml:/opt/carma/install/inlanecruising_plugin/share/inlanecruising_plugin/config/parameters.yaml
       # - ./carma/environment.launch.py:/opt/carma/install/carma/share/carma/launch/environment.launch.py
       # - ./carma/light_controlled_intersection_tactical_plugin/parameters.yaml:/opt/carma/install/light_controlled_intersection_tactical_plugin/share/light_controlled_intersection_tactical_plugin/confi>
       # - ./carma/lci_strategic_plugin/parameters.yaml:/opt/carma/install/lci_strategic_plugin/share/lci_strategic_plugin/config/parameters.yaml
       # - ./carma/plugins.launch.py:/opt/carma/install/carma/share/carma/launch/plugins.launch.py
-      - ./carma/system_controller/config.yaml:/opt/carma/install/system_controller/share/system_controller/config/config.yaml
-      - ./carma/cooperative_lanechange/parameters.yaml:/opt/carma/install/cooperative_lanechange/share/cooperative_lanechange/config/parameters.yaml
     deploy:
       resources:
         reservations:
@@ -71,7 +67,7 @@ services:
 
 
   carma-carla-integration_1:
-    image: usdotfhwastoldev/carma-carla-integration:develop
+    image: ${DOCKER_ORG}/carma-carla-integration:${DOCKER_TAG}
     networks:
       carma_net_1:
         ipv4_address: 172.3.0.6
