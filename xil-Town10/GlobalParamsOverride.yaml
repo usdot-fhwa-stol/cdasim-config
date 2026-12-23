@@ -27,11 +27,22 @@ guidance:
         stopping_location_buffer: 7.0
         green_light_time_buffer : 1.0
         desired_distance_to_stop_buffer : 15.0
+    inlanecruising_plugin:
+      ros__parameters:
+        trajectory_time_length: 12.0
+        default_downsample_ratio: 4
+        turn_downsample_ratio: 4
+        minimum_speed: 2.0
+        max_accel_multiplier: 0.4
+        lat_accel_multiplier: 0.15
     stop_and_wait_plugin:
       ros__parameters:
         default_stopping_buffer: 0.5
-    # NOTE: inlanecruising_plugin and cooperative_lanechange are tuned in
-    # cdasim_config/carma/*/parameters.yaml (mounted in docker-compose.yml)
+    cooperative_lanechange:
+      ros__parameters:
+        starting_downtrack_range: 15.0
+        turn_downsample_ratio: 20
+        back_distance: 10.0
 
 localization:
   localization_manager:
@@ -43,5 +54,9 @@ environment:
       track_removal_threshold: 30 # Some RSU known to lose 1.5s data worst case scenario
       track_promotion_threshold: 1 # helps bring up detectiosn isntantly
 
-# NOTE: system_controller is configured in cdasim_config/carma/system_controller/config.yaml
-# (mounted in docker-compose.yml)
+# System controller doesn't have a namespace like others
+system_controller:
+  ros__parameters:
+    signal_configure_delay: 10.0
+    service_timeout_ms: 500000
+    call_timeout_ms: 100000
