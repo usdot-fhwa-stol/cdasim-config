@@ -31,7 +31,7 @@ services:
 
 ###########################################################################
   platform_ros2_1:
-    image: usdotfhwastol/carma-platform:carma-system-4.10.0
+    image: ${DOCKER_ORG}/carma-platform:${DOCKER_TAG}
     networks:
       carma_net_1:
         ipv4_address: 172.3.0.4
@@ -71,7 +71,7 @@ services:
 
 
   carma-carla-integration_1:
-    image: usdotfhwastoldev/carma-carla-integration:develop
+    image: ${DOCKER_ORG}/carma-carla-integration:${DOCKER_TAG}
     networks:
       carma_net_1:
         ipv4_address: 172.3.0.6

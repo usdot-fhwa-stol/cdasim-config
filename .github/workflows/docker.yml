@@ -59,12 +59,6 @@ jobs:
           context: ./xil-Town10/
           push: false
 
-      - name: Build xil-TRB27
-        uses: docker/build-push-action@v5
-        with:
-          context: ./xil-TRB27/
-          push: false
-
       - name: Build xil_carma_basic_lanefollow_scenario
         uses: docker/build-push-action@v5
         with:
